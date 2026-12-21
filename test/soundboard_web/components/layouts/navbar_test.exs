@@ -122,4 +122,41 @@ defmodule SoundboardWeb.Components.Layouts.NavbarTest do
     assert html =~ "title=\"Stats\""
     refute html =~ "collapse-desktop-nav"
   end
+
+  describe "holiday season" do
+    test "renders the holiday toggle, santa hat, and tagline in season" do
+      html =
+        render_component(Navbar,
+          id: "navbar",
+          current_path: "/",
+          current_user: nil,
+          presences: %{},
+          holiday_season: true
+        )
+
+      assert html =~ "holiday-mode-toggle-desktop"
+      assert html =~ "holiday-mode-toggle-mobile"
+      assert html =~ "Holiday Cheer"
+      assert html =~ "bb-santa-hat"
+      assert html =~ "JINGLE BUZZ"
+      # The default tagline stays in the markup for users who opt out.
+      assert html =~ "BUZZ BUZZ"
+    end
+
+    test "leaves holiday decorations out of season" do
+      html =
+        render_component(Navbar,
+          id: "navbar",
+          current_path: "/",
+          current_user: nil,
+          presences: %{},
+          holiday_season: false
+        )
+
+      refute html =~ "holiday-mode-toggle"
+      refute html =~ "bb-santa-hat"
+      refute html =~ "JINGLE BUZZ"
+      assert html =~ "BUZZ BUZZ"
+    end
+  end
 end

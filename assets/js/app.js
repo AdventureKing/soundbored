@@ -2034,6 +2034,178 @@ Hooks.BuzzModeToggle = {
   }
 }
 
+// Holiday Mode: offered only while the server marks <html> with
+// `holiday-season` (Dec 1 – Jan 1). The inline script in the root layout
+// applies the saved choice before first paint; these hooks keep it in sync.
+const HOLIDAY_MODE_STORAGE_KEY = "soundboard:holiday-mode"
+const HOLIDAY_MODE_CLASS = "holiday-mode"
+
+const isHolidayModeOn = () => document.documentElement.classList.contains(HOLIDAY_MODE_CLASS)
+
+const applyHolidayMode = (enabled) => {
+  document.documentElement.classList.toggle(HOLIDAY_MODE_CLASS, enabled)
+  document.querySelectorAll("[data-holiday-toggle]").forEach((toggle) => {
+    toggle.checked = enabled
+    toggle.setAttribute("aria-checked", enabled ? "true" : "false")
+  })
+}
+
+const saveHolidayModePreference = (enabled) => {
+  try {
+    window.localStorage.setItem(HOLIDAY_MODE_STORAGE_KEY, enabled ? "on" : "off")
+  } catch (_err) {}
+}
+
+Hooks.HolidayModeToggle = {
+  mounted() {
+    this.sync()
+    this.handleChange = (event) => {
+      const enabled = Boolean(event.target.checked)
+      saveHolidayModePreference(enabled)
+      applyHolidayMode(enabled)
+    }
+    this.el.addEventListener("change", this.handleChange)
+  },
+  updated() {
+    this.sync()
+  },
+  sync() {
+    const enabled = isHolidayModeOn()
+    this.el.checked = enabled
+    this.el.setAttribute("aria-checked", enabled ? "true" : "false")
+  },
+  destroyed() {
+    this.el.removeEventListener("change", this.handleChange)
+  }
+}
+
+// Lightweight canvas snowfall pinned to the visible area of its parent.
+// Runs only while Holiday Mode is on, the tab is visible, and the user has
+// not asked for reduced motion.
+Hooks.Snowfall = {
+  mounted() {
+    this.ctx = this.el.getContext("2d")
+    this.host = this.el.parentElement
+    this.flakes = []
+    this.frameId = null
+    this.box = {left: 0, top: 0, width: 0, height: 0}
+    this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+
+    this.sync = () => (this.shouldRun() ? this.start() : this.stop())
+    this.classObserver = new MutationObserver(this.sync)
+    this.classObserver.observe(document.documentElement, {attributes: true, attributeFilter: ["class"]})
+    document.addEventListener("visibilitychange", this.sync)
+    this.reducedMotion.addEventListener?.("change", this.sync)
+
+    this.sync()
+  },
+
+  shouldRun() {
+    return isHolidayModeOn() && !document.hidden && !this.reducedMotion.matches
+  },
+
+  start() {
+    if (this.frameId !== null || !this.ctx || !this.host) return
+    this.lastTime = performance.now()
+    this.frameId = requestAnimationFrame((time) => this.frame(time))
+  },
+
+  stop() {
+    if (this.frameId !== null) cancelAnimationFrame(this.frameId)
+    this.frameId = null
+    this.ctx?.clearRect(0, 0, this.el.width, this.el.height)
+  },
+
+  // Keep the fixed canvas over the on-screen part of the host element.
+  fitToHost() {
+    const rect = this.host.getBoundingClientRect()
+    const left = Math.max(Math.round(rect.left), 0)
+    const top = Math.max(Math.round(rect.top), 0)
+    const width = Math.max(Math.min(Math.round(rect.right), window.innerWidth) - left, 0)
+    const height = Math.max(Math.min(Math.round(rect.bottom), window.innerHeight) - top, 0)
+    const box = this.box
+
+    if (left !== box.left || top !== box.top) {
+      this.el.style.left = `${left}px`
+      this.el.style.top = `${top}px`
+    }
+
+    if (width !== box.width || height !== box.height) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      this.el.style.width = `${width}px`
+      this.el.style.height = `${height}px`
+      this.el.width = Math.round(width * dpr)
+      this.el.height = Math.round(height * dpr)
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      this.reseed(width, height)
+    }
+
+    this.box = {left, top, width, height}
+  },
+
+  reseed(width, height) {
+    if (this.box.width === 0 || this.box.height === 0) this.flakes = []
+    const target = Math.round(Math.min(Math.max((width * height) / 8000, 24), 140))
+    while (this.flakes.length < target) this.flakes.push(this.makeFlake(width, height, true))
+    this.flakes.length = target
+    this.flakes.forEach((flake) => {
+      if (flake.x > width) flake.x = Math.random() * width
+      if (flake.y > height) flake.y = Math.random() * height
+    })
+  },
+
+  makeFlake(width, height, anywhere) {
+    const radius = randomInRange(0.8, 2.6)
+    return {
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : -radius * 2,
+      radius,
+      speed: 0.25 + radius * 0.22,
+      drift: randomInRange(0.15, 0.55),
+      phase: Math.random() * Math.PI * 2,
+      alpha: randomInRange(0.35, 0.85)
+    }
+  },
+
+  frame(time) {
+    const step = Math.min(time - this.lastTime, 50) / 16.67
+    this.lastTime = time
+    this.fitToHost()
+
+    const {width, height} = this.box
+    const ctx = this.ctx
+    ctx.clearRect(0, 0, width, height)
+
+    if (width > 0 && height > 0) {
+      for (const flake of this.flakes) {
+        flake.phase += 0.012 * step
+        flake.y += flake.speed * step
+        flake.x += Math.sin(flake.phase) * flake.drift * step
+
+        if (flake.y - flake.radius > height) Object.assign(flake, this.makeFlake(width, height, false))
+        if (flake.x < -flake.radius) flake.x = width + flake.radius
+        if (flake.x > width + flake.radius) flake.x = -flake.radius
+
+        ctx.globalAlpha = flake.alpha
+        ctx.beginPath()
+        ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2)
+        ctx.fillStyle = "#ffffff"
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
+    }
+
+    this.frameId = requestAnimationFrame((next) => this.frame(next))
+  },
+
+  destroyed() {
+    this.stop()
+    this.classObserver?.disconnect()
+    document.removeEventListener("visibilitychange", this.sync)
+    this.reducedMotion?.removeEventListener?.("change", this.sync)
+  }
+}
+
 const NAV_COLLAPSED_STORAGE_KEY = "bb_nav_collapsed"
 
 Hooks.DesktopNavState = {

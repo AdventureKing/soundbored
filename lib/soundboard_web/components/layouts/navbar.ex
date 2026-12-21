@@ -5,6 +5,7 @@ defmodule SoundboardWeb.Components.Layouts.Navbar do
   use Phoenix.LiveComponent
   use SoundboardWeb, :html
   alias Soundboard.Accounts.Permissions
+  alias SoundboardWeb.Seasonal
 
   @impl true
   def mount(socket) do
@@ -26,6 +27,7 @@ defmodule SoundboardWeb.Components.Layouts.Navbar do
     assigns =
       assigns
       |> assign_new(:preview_mode, fn -> false end)
+      |> assign_new(:holiday_season, fn -> Seasonal.holiday_season?() end)
       |> assign(:users, visible_users(assigns[:presences]))
 
     ~H"""
@@ -72,6 +74,7 @@ defmodule SoundboardWeb.Components.Layouts.Navbar do
             myself={@myself}
             cooldown_end_ms={assigns[:cooldown_end_ms]}
             cooldown_remaining_ms={assigns[:cooldown_remaining_ms]}
+            holiday_season={@holiday_season}
           />
         </aside>
       </div>
@@ -90,6 +93,7 @@ defmodule SoundboardWeb.Components.Layouts.Navbar do
           myself={@myself}
           cooldown_end_ms={assigns[:cooldown_end_ms]}
           cooldown_remaining_ms={assigns[:cooldown_remaining_ms]}
+          holiday_season={@holiday_season}
         />
       </aside>
     </div>
@@ -105,6 +109,7 @@ defmodule SoundboardWeb.Components.Layouts.Navbar do
   attr :myself, :any, default: nil
   attr :cooldown_end_ms, :any, default: nil
   attr :cooldown_remaining_ms, :any, default: nil
+  attr :holiday_season, :boolean, default: false
 
   defp sidebar_content(assigns) do
     assigns = assign(assigns, :show_settings, show_settings_link?(assigns.current_user))
@@ -113,10 +118,15 @@ defmodule SoundboardWeb.Components.Layouts.Navbar do
     <div class={["bb-sidebar", if(@collapsed, do: "collapsed", else: "")]}>
       <div class="bb-top-row">
         <.link navigate="/" class="bb-brand" aria-label="BeeBot home" title="BeeBot home">
-          <span class="bb-brand-icon">&#x1F41D;</span>
+          <span class="bb-brand-icon">
+            <.santa_hat :if={@holiday_season} />&#x1F41D;
+          </span>
           <span class="bb-brand-text">
             <span class="bb-brand-name">BeeBot</span>
-            <span class="bb-brand-sub">BUZZ BUZZ</span>
+            <span class="bb-brand-sub">
+              <span class="bb-brand-sub-default">BUZZ BUZZ</span>
+              <span :if={@holiday_season} class="bb-brand-sub-holiday">JINGLE BUZZ</span>
+            </span>
           </span>
         </.link>
 
@@ -238,8 +248,48 @@ defmodule SoundboardWeb.Components.Layouts.Navbar do
           </label>
         </div>
 
+        <div :if={@holiday_season && !@collapsed} class="bb-buzz-row">
+          <input
+            id={if @mobile, do: "holiday-mode-toggle-mobile", else: "holiday-mode-toggle-desktop"}
+            type="checkbox"
+            phx-hook="HolidayModeToggle"
+            data-holiday-toggle
+            role="switch"
+            aria-label="Holiday Cheer"
+            class="sr-only"
+          />
+          <label
+            for={if @mobile, do: "holiday-mode-toggle-mobile", else: "holiday-mode-toggle-desktop"}
+            class="bb-holiday-icon-btn"
+            title="Toggle Holiday Cheer"
+          >
+            <span class="bb-holiday-icon-emoji">&#x2744;&#xFE0F;</span>
+            <span class="bb-holiday-icon-label">Holiday Cheer</span>
+          </label>
+        </div>
       </div>
     </div>
+    """
+  end
+
+  defp santa_hat(assigns) do
+    ~H"""
+    <svg class="bb-santa-hat" viewBox="0 0 32 28" aria-hidden="true" focusable="false">
+      <path
+        d="M5 21 C7 11 14 3 24 4 C27 4.3 28.5 7 27.5 10 C26 8 24 7.6 22.5 8.4 C21 13 21 17 22 21 Z"
+        fill="#d42a2f"
+      />
+      <path
+        d="M8.5 19 C10 13 14 8.5 19 7"
+        stroke="#a8161c"
+        stroke-width="1.2"
+        fill="none"
+        stroke-linecap="round"
+        opacity="0.55"
+      />
+      <rect x="3" y="19.5" width="21.5" height="6" rx="3" fill="#f7f4ee" />
+      <circle cx="27.5" cy="10.5" r="3.4" fill="#f7f4ee" />
+    </svg>
     """
   end
 

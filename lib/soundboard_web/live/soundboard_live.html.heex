@@ -101,6 +101,7 @@
       </form>
 
       <div id="bb-queen-pick" class="bb-queen-pick" phx-hook="QueenPick" data-rotation-ms="30000">
+        <span class="bb-queen-pick-bow" aria-hidden="true"></span>
         <button
           type="button"
           class="bb-queen-pick-hitarea"
@@ -215,7 +216,16 @@
     </aside>
 
     <section class="bb-main">
+      <canvas
+        id="bb-snowfall"
+        class="bb-snowfall"
+        phx-hook="Snowfall"
+        phx-update="ignore"
+        aria-hidden="true"
+      >
+      </canvas>
       <div class="bb-main-header">
+        <span class="bb-holiday-lights" aria-hidden="true"></span>
         <div class="bb-main-title-block">
           <h1 class="bb-main-title">Sounds</h1>
           <p class="bb-main-subtitle">

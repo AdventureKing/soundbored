@@ -893,6 +893,14 @@ defmodule SoundboardWeb.SoundboardLiveTest do
       assert render(view) =~ "BeeBot"
     end
 
+    test "renders holiday decoration hooks for the sounds page", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/")
+
+      assert has_element?(view, "canvas#bb-snowfall[phx-hook='Snowfall']")
+      assert has_element?(view, ".bb-main-header .bb-holiday-lights")
+      assert has_element?(view, "#bb-queen-pick .bb-queen-pick-bow")
+    end
+
     test "renders now playing card on sound_played events", %{conn: conn, sound: sound} do
       {:ok, view, _html} = live(conn, "/")
 

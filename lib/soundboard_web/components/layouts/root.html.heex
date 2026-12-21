@@ -1,5 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" class="[scrollbar-gutter:stable]">
+<html
+  lang="en"
+  class={[
+    "[scrollbar-gutter:stable]",
+    SoundboardWeb.Seasonal.holiday_season?() && "holiday-season"
+  ]}
+>
   <head>
     <meta charset="utf-8" /> <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -19,6 +25,14 @@
     <link rel="apple-touch-icon" href={~p"/images/icon-192.png"} />
     <.live_title suffix="">{assigns[:page_title] || "BeeBot"}</.live_title>
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
+    <script :if={SoundboardWeb.Seasonal.holiday_season?()} phx-no-curly-interpolation>
+      // Apply Holiday Mode before first paint so opted-out users never see a flash.
+      (function () {
+        var enabled = true;
+        try { enabled = window.localStorage.getItem("soundboard:holiday-mode") !== "off"; } catch (_e) {}
+        if (enabled) document.documentElement.classList.add("holiday-mode");
+      })();
+    </script>
     <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
     </script>
   </head>

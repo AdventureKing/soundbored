@@ -3088,3 +3088,245 @@ body.buzz-mode {
   color: #fac775;
 }
 
+
+/* ------------------------------------------------------------------
+   Holiday Mode (Dec 1 – Jan 1)
+   Offered when the server adds `holiday-season` to <html>; turned on by
+   the `holiday-mode` class, which users can switch off from the sidebar.
+   ------------------------------------------------------------------ */
+
+.bb-santa-hat,
+.bb-brand-sub-holiday,
+.bb-holiday-lights,
+.bb-queen-pick-bow,
+.bb-snowfall {
+  display: none;
+}
+
+/* Sidebar toggle (own classes so Buzz Mode's "on" styles don't leak in) */
+.bb-holiday-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--bb-border-secondary);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  filter: opacity(0.5);
+}
+
+.bb-holiday-icon-btn:hover {
+  filter: opacity(0.8);
+  border-color: rgba(212, 42, 47, 0.4);
+}
+
+.bb-holiday-icon-emoji {
+  font-size: 1.1rem;
+  line-height: 1;
+  filter: grayscale(1);
+  transition: filter 0.2s ease;
+}
+
+.bb-holiday-icon-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--bb-text-secondary);
+  letter-spacing: 0.01em;
+  transition: color 0.2s ease;
+}
+
+.holiday-mode .bb-holiday-icon-btn {
+  filter: opacity(1);
+  background: rgba(212, 42, 47, 0.12);
+  border-color: rgba(212, 42, 47, 0.55);
+  box-shadow: 0 0 8px rgba(212, 42, 47, 0.2);
+}
+
+.holiday-mode .bb-holiday-icon-emoji {
+  filter: grayscale(0);
+}
+
+.holiday-mode .bb-holiday-icon-label {
+  color: #f6cfcf;
+}
+
+/* Santa hat on the bee logo. The padding/negative margin pair gives the
+   hat room inside .bb-brand's overflow clip without moving anything. */
+.holiday-mode .bb-brand {
+  padding-top: 12px;
+  margin-top: -12px;
+}
+
+.holiday-mode .bb-brand-icon {
+  position: relative;
+}
+
+.holiday-mode .bb-santa-hat {
+  display: block;
+  position: absolute;
+  top: -12px;
+  left: 9px;
+  width: 26px;
+  height: 23px;
+  transform: rotate(16deg);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+
+/* "JINGLE BUZZ" tagline */
+.holiday-mode .bb-brand-sub-default {
+  display: none;
+}
+
+.holiday-mode .bb-brand-sub-holiday {
+  display: inline;
+  color: #f2a7a7;
+}
+
+/* Snowfall canvas: fixed over the visible part of .bb-main (sized by the
+   Snowfall hook) and layered under the header and sound grid. */
+.holiday-mode .bb-snowfall {
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.holiday-mode .bb-main > :not(.bb-snowfall) {
+  position: relative;
+  z-index: 2;
+}
+
+/* String lights along the top of the Sounds header */
+.holiday-mode .bb-holiday-lights {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -15px;
+  height: 16px;
+  pointer-events: none;
+  background:
+    radial-gradient(3.5px 5px at 12px 10px, #b8343a 0 60%, transparent 100%),
+    radial-gradient(3.5px 5px at 36px 10px, #c99400 0 60%, transparent 100%),
+    radial-gradient(3.5px 5px at 60px 10px, #2f8f45 0 60%, transparent 100%),
+    linear-gradient(#3b3b3b, #3b3b3b);
+  background-size: 72px 16px, 72px 16px, 72px 16px, 100% 1px;
+  background-position: 0 0, 0 0, 0 0, 0 4px;
+  background-repeat: repeat-x, repeat-x, repeat-x, no-repeat;
+}
+
+.holiday-mode .bb-holiday-lights::before,
+.holiday-mode .bb-holiday-lights::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0 -6px;
+  background-size: 72px 26px;
+  background-position: 0 0;
+  background-repeat: repeat-x;
+}
+
+.holiday-mode .bb-holiday-lights::before {
+  background-image:
+    radial-gradient(circle 9px at 12px 14px, rgba(255, 92, 98, 0.75), rgba(255, 92, 98, 0) 75%),
+    radial-gradient(3px 4.5px at 12px 14px, #ff7076 0 70%, transparent 100%),
+    radial-gradient(circle 9px at 60px 14px, rgba(76, 214, 110, 0.7), rgba(76, 214, 110, 0) 75%),
+    radial-gradient(3px 4.5px at 60px 14px, #6be38a 0 70%, transparent 100%);
+  animation: bb-holiday-twinkle 2.6s ease-in-out infinite alternate;
+}
+
+.holiday-mode .bb-holiday-lights::after {
+  background-image:
+    radial-gradient(circle 9px at 36px 14px, rgba(255, 205, 64, 0.75), rgba(255, 205, 64, 0) 75%),
+    radial-gradient(3px 4.5px at 36px 14px, #ffd76a 0 70%, transparent 100%);
+  animation: bb-holiday-twinkle 2.6s ease-in-out -1.3s infinite alternate;
+}
+
+@keyframes bb-holiday-twinkle {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+
+/* Candy-cane Now Playing progress bar */
+.holiday-mode .bb-now-playing-progress {
+  height: 6px;
+}
+
+.holiday-mode .bb-now-playing-progress-fill {
+  background-image: linear-gradient(
+    -45deg,
+    #d42a2f 25%,
+    #fbf7f0 25% 50%,
+    #d42a2f 50% 75%,
+    #fbf7f0 75%
+  );
+  background-size: 16px 16px;
+  animation: bb-candy-cane-slide 0.9s linear infinite;
+}
+
+@keyframes bb-candy-cane-slide {
+  from { background-position: 0 0; }
+  to { background-position: 16px 0; }
+}
+
+/* Ribbon and bow on Queen's Pick (the card itself shows in Buzz Mode).
+   Extra right padding keeps the countdown and title clear of the ribbon. */
+.holiday-mode .bb-queen-pick {
+  padding-right: 42px;
+}
+
+/* Ribbon and bow on Queen's Pick (the card itself shows in Buzz Mode) */
+.holiday-mode .bb-queen-pick-bow {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 17px;
+  width: 7px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(90deg, #9e1419, #d42a2f 40%, #ec5a60 55%, #b01c22);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+}
+
+.holiday-mode .bb-queen-pick-bow::before,
+.holiday-mode .bb-queen-pick-bow::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  width: 13px;
+  height: 9px;
+  border: 3px solid #d42a2f;
+  border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.holiday-mode .bb-queen-pick-bow::before {
+  right: 5px;
+  transform: rotate(-24deg);
+  transform-origin: right center;
+}
+
+.holiday-mode .bb-queen-pick-bow::after {
+  left: 5px;
+  transform: rotate(24deg);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-mode .bb-holiday-lights::before,
+  .holiday-mode .bb-holiday-lights::after {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  .holiday-mode .bb-now-playing-progress-fill {
+    animation: none;
+  }
+}
